@@ -1,4 +1,4 @@
-# [Nombre de tu Proyecto]
+# CI/CD Final Project
 
 Proyecto final de implementación de pipeline CI/CD utilizando GitHub Actions, Tekton y OpenShift.
 
