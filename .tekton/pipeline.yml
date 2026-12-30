@@ -51,12 +51,10 @@ spec:
         - name: source
           workspace: pipeline-workspace
       taskRef:
-        name: nose
+        name: nose-tests
       params:
-        - name: database_uri
-          value: "sqlite:///test.db"
-        - name: args
-          value: "-v --with-spec --spec-color"
+        - name: python-version
+          value: "3.9"
       runAfter:
         - clone
 
