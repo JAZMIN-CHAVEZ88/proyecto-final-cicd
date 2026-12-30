@@ -3,41 +3,36 @@ kind: Task
 metadata:
   name: cleanup
 spec:
-  description: This task cleans up the workspace before cloning
   workspaces:
     - name: source
   steps:
-    - name: remove
-      image: alpine:3
-      env:
-        - name: WORKSPACE_SOURCE_PATH
-          value: $(workspaces.source.path)
-      workingDir: $(workspaces.source.path)
+    - name: clean-workspace
+      image: alpine:3.19
       script: |
-        #!/usr/bin/env sh
-        set -eu
-        echo "Removing all files from ${WORKSPACE_SOURCE_PATH} ..."
-        if [ -d "${WORKSPACE_SOURCE_PATH}" ]; then
-          rm -rf "${WORKSPACE_SOURCE_PATH:?}"/*
-          rm -rf "${WORKSPACE_SOURCE_PATH}"/.[!.]*
-          rm -rf "${WORKSPACE_SOURCE_PATH}"/..?*
-        fi
+        #!/bin/sh
+        echo "Cleaning temporary files in $(workspaces.source.path)..."
+        rm -rf "$(workspaces.source.path)/__pycache__" \
+               "$(workspaces.source.path)/.pytest_cache" \
+               "$(workspaces.source.path)/build" \
+               "$(workspaces.source.path)/dist"
 ---
 apiVersion: tekton.dev/v1beta1
 kind: Task
 metadata:
-  name: nose
+  name: nose-tests
 spec:
-  description: This task runs unit tests with nose
   workspaces:
     - name: source
+  params:
+    - name: python-version
+      type: string
+      default: "3.9"
   steps:
-    - name: nosetests
-      image: python:3.10-slim
+    - name: run-nosetests
+      image: python:$(params.python-version)-slim
       workingDir: $(workspaces.source.path)
       script: |
         #!/bin/bash
         set -e
-        python -m pip install --upgrade pip
-        pip install -r requirements.txt
+        pip install --no-cache-dir -r requirements.txt
         nosetests -v --with-spec --spec-color
